@@ -1,23 +1,23 @@
 # X Article Clipper
 
-Xの長文ポストをワンクリックでObsidian用マークダウンに変換・保存するChrome拡張機能です。
+A Chrome extension that converts X (Twitter) long-form posts to Obsidian-ready Markdown with one click.
 
-## インストール方法
+## Installation
 
-1. Chromeで `chrome://extensions` を開く
-2. 右上の「デベロッパーモード」をオンにする
-3. 「パッケージ化されていない拡張機能を読み込む」をクリック
-4. このディレクトリ（`x-article`）を選択
+1. Open `chrome://extensions` in Chrome
+2. Enable "Developer mode" in the top right corner
+3. Click "Load unpacked"
+4. Select this directory (`x-article`)
 
-## 使い方
+## Usage
 
-1. Xのポストページ（`x.com/username/status/123456`）を開く
-2. ツールバーの拡張機能アイコンをクリック
-3. 以下の2つのオプションから選択:
-   - **クリップボードにコピー**: マークダウンをクリップボードにコピー
-   - **Obsidianで開く**: Obsidianの新規ノートとして直接開く
+1. Open an X post page (`x.com/username/status/123456`)
+2. Click the extension icon in the toolbar
+3. Choose from two options:
+   - **Copy to Clipboard**: Copy the Markdown to your clipboard
+   - **Open in Obsidian**: Open directly as a new note in Obsidian
 
-## 出力形式
+## Output Format
 
 ```markdown
 ---
@@ -27,23 +27,23 @@ date: 2024-01-01
 tags: [x, article]
 ---
 
-# ユーザー名のポスト
+# Post by Username
 
-本文がここに入る...
+The post content goes here...
 
-## 画像
+## Images
 
-![画像1](URL)
+![Image 1](URL)
 
-## 引用
+## Quotes
 
-> 引用されたポストの内容
+> Content of the quoted post
 ```
 
-## ファイル構成
+## File Structure
 
-- `manifest.json` - 拡張機能の設定
-- `content.js` - Xページからコンテンツを抽出
-- `popup.html/js` - 操作UI
-- `background.js` - サービスワーカー
-- `icons/` - 拡張機能アイコン
+- `manifest.json` - Extension configuration
+- `content.js` - Extracts content from X pages
+- `popup.html/js` - User interface
+- `background.js` - Service worker
+- `icons/` - Extension icons
