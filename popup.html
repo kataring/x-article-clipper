@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>X Article Clipper</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 350px;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #15202b;
+      color: #ffffff;
+      margin: 0;
+    }
+
+    h1 {
+      font-size: 16px;
+      margin: 0 0 16px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo {
+      width: 24px;
+      height: 24px;
+    }
+
+    .status {
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+
+    .status.info {
+      background: #1d3a4d;
+      color: #8ecdf7;
+    }
+
+    .status.success {
+      background: #1a4d2e;
+      color: #7edd9a;
+    }
+
+    .status.error {
+      background: #4d1a1a;
+      color: #f87171;
+    }
+
+    .preview {
+      background: #192734;
+      border: 1px solid #38444d;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 16px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .preview-label {
+      font-size: 11px;
+      color: #8899a6;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .preview-content {
+      font-family: "SF Mono", Monaco, "Consolas", monospace;
+      font-size: 11px;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: #d9d9d9;
+      line-height: 1.5;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      flex: 1;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: #1d9bf0;
+      color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #1a8cd8;
+    }
+
+    .btn-secondary {
+      background: #38444d;
+      color: white;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #4a5c6a;
+    }
+
+    .meta {
+      font-size: 12px;
+      color: #8899a6;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #38444d;
+    }
+
+    .meta-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .settings {
+      margin-top: 12px;
+      border-top: 1px solid #38444d;
+      padding-top: 12px;
+    }
+
+    .settings-header {
+      display: flex;
+      justify-content: space-between;
+      cursor: pointer;
+      font-size: 12px;
+      color: #8899a6;
+    }
+
+    .settings-header:hover {
+      color: #d9d9d9;
+    }
+
+    .settings-content {
+      margin-top: 12px;
+    }
+
+    .setting-item {
+      margin-bottom: 8px;
+    }
+
+    .setting-item label {
+      display: block;
+      font-size: 11px;
+      color: #8899a6;
+      margin-bottom: 4px;
+    }
+
+    .setting-item input {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #38444d;
+      border-radius: 6px;
+      background: #192734;
+      color: #d9d9d9;
+      font-size: 12px;
+    }
+
+    .setting-item input:focus {
+      outline: none;
+      border-color: #1d9bf0;
+    }
+  </style>
+</head>
+<body>
+  <h1>
+    <svg class="logo" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+    </svg>
+    X Article Clipper
+  </h1>
+
+  <div id="status" class="status info">ポストを読み込んでいます...</div>
+
+  <div class="preview" id="previewContainer" style="display: none;">
+    <div class="preview-label">プレビュー</div>
+    <div class="preview-content" id="previewContent"></div>
+  </div>
+
+  <div class="buttons">
+    <button id="copyBtn" class="btn-primary" disabled>クリップボードにコピー</button>
+    <button id="obsidianBtn" class="btn-secondary" disabled>Obsidianで開く</button>
+  </div>
+
+  <div class="meta" id="metaContainer" style="display: none;">
+    <div class="meta-item" id="metaTitleRow" style="display: none;">
+      <span>タイトル</span>
+      <span id="metaTitle">-</span>
+    </div>
+    <div class="meta-item">
+      <span>投稿者</span>
+      <span id="metaAuthor">-</span>
+    </div>
+    <div class="meta-item">
+      <span>投稿日</span>
+      <span id="metaDate">-</span>
+    </div>
+  </div>
+
+  <div class="settings">
+    <div class="settings-header" id="settingsToggle">
+      <span>設定</span>
+      <span id="settingsIcon">▼</span>
+    </div>
+    <div class="settings-content" id="settingsContent" style="display: none;">
+      <div class="setting-item">
+        <label for="vaultName">Vault名</label>
+        <input type="text" id="vaultName" placeholder="My Vault">
+      </div>
+      <div class="setting-item">
+        <label for="folderPath">保存先フォルダ</label>
+        <input type="text" id="folderPath" placeholder="Articles">
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
